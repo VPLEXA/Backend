@@ -8,6 +8,7 @@ import (
 
 // V1 -.
 type V1 struct {
+	lk usecase.Like
 	t  usecase.Translation
 	u  usecase.User
 	tk usecase.Task

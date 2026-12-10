@@ -94,6 +94,16 @@ definitions:
         example: message
         type: string
     type: object
+  v1.LikeRequest:
+    properties:
+      post_id:
+        example: 1
+        maximum: 255
+        minimum: 1
+        type: integer
+    required:
+    - post_id
+    type: object
   v1.Login:
     properties:
       email:
@@ -259,6 +269,39 @@ paths:
           schema:
             $ref: '#/definitions/v1.Error'
       summary: Register
+      tags:
+      - auth
+  /like:
+    post:
+      consumes:
+      - application/json
+      description: Like a post
+      operationId: like
+      parameters:
+      - description: Like data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/v1.LikeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/v1.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/v1.Error'
+      summary: Like
       tags:
       - auth
   /tasks:

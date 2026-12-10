@@ -121,8 +121,63 @@ const docTemplate = `{
                 }
             }
         },
+        "/like": {
+            "post": {
+                "description": "Like a post",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Like",
+                "operationId": "like",
+                "parameters": [
+                    {
+                        "description": "Like data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/v1.LikeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.Error"
+                        }
+                    }
+                }
+            }
+        },
         "/tasks": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "List tasks for the current user with optional filtering",
                 "produces": [
                     "application/json"
@@ -178,14 +233,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
+                }
+            },
+            "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
-                ]
-            },
-            "post": {
+                ],
                 "description": "Create a new task for the current user",
                 "consumes": [
                     "application/json"
@@ -234,16 +289,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/tasks/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Get a task by ID",
                 "produces": [
                     "application/json"
@@ -293,14 +348,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
+                }
+            },
+            "put": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
-                ]
-            },
-            "put": {
+                ],
                 "description": "Update task title and description",
                 "consumes": [
                     "application/json"
@@ -368,14 +423,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
+                }
+            },
+            "delete": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
-                ]
-            },
-            "delete": {
+                ],
                 "description": "Delete a task by ID",
                 "tags": [
                     "tasks"
@@ -413,16 +468,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/tasks/{id}/status": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Change task status (todo -\u003e in_progress -\u003e done, or in_progress -\u003e todo)",
                 "consumes": [
                     "application/json"
@@ -490,16 +545,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/translation/do-translate": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Translate a text",
                 "consumes": [
                     "application/json"
@@ -548,16 +603,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/translation/history": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Show all translation history for current user",
                 "produces": [
                     "application/json"
@@ -586,16 +641,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         },
         "/user/profile": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Get current user profile",
                 "produces": [
                     "application/json"
@@ -630,12 +685,7 @@ const docTemplate = `{
                             "$ref": "#/definitions/v1.Error"
                         }
                     }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
+                }
             }
         }
     },
@@ -771,6 +821,20 @@ const docTemplate = `{
                 "error": {
                     "type": "string",
                     "example": "message"
+                }
+            }
+        },
+        "v1.LikeRequest": {
+            "type": "object",
+            "required": [
+                "post_id"
+            ],
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "maximum": 255,
+                    "minimum": 1,
+                    "example": 1
                 }
             }
         },

@@ -10,8 +10,8 @@ import (
 )
 
 // NewRoutes -.
-func NewRoutes(apiV1Group fiber.Router, t usecase.Translation, u usecase.User, tk usecase.Task, jwtManager *jwt.Manager, l logger.Interface) {
-	r := &V1{t: t, u: u, tk: tk, l: l, v: validator.New(validator.WithRequiredStructEnabled())}
+func NewRoutes(apiV1Group fiber.Router, lk usecase.Like, t usecase.Translation, u usecase.User, tk usecase.Task, jwtManager *jwt.Manager, l logger.Interface) {
+	r := &V1{lk: lk, t: t, u: u, tk: tk, l: l, v: validator.New(validator.WithRequiredStructEnabled())}
 
 	// Public routes
 	authGroup := apiV1Group.Group("/auth")
@@ -36,6 +36,11 @@ func NewRoutes(apiV1Group fiber.Router, t usecase.Translation, u usecase.User, t
 		taskGroup.Put("/:id", r.updateTask)
 		taskGroup.Patch("/:id/status", r.transitionTask)
 		taskGroup.Delete("/:id", r.deleteTask)
+	}
+
+	likegroup := protected.Group("/like", middleware.Like)
+	{
+		likegroup.Post("/", r.like)
 	}
 
 	translationGroup := protected.Group("/translation")

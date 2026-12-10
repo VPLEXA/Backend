@@ -23,6 +23,12 @@ type (
 		GetUser(ctx context.Context, userID string) (entity.User, error)
 	}
 
+	// Like -.
+	Like interface {
+		Like(ctx context.Context, like entity.Like) error
+		UnLike(ctx context.Context, id int) error
+	}
+
 	// Task -.
 	Task interface {
 		Create(ctx context.Context, userID, title, description string) (entity.Task, error)

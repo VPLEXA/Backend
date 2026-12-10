@@ -43,4 +43,10 @@ type (
 		Limit  uint64
 		Offset uint64
 	}
+
+	// LikeRepo -.
+	LikeRepo interface {
+		Like(ctx context.Context, like entity.Like) error
+		UnLike(ctx context.Context, id int) error
+	}
 )

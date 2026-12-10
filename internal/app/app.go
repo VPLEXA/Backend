@@ -14,11 +14,13 @@ import (
 	grpcmw "github.com/evrone/go-clean-template/internal/controller/grpc/middleware"
 	natsrpc "github.com/evrone/go-clean-template/internal/controller/nats_rpc"
 	"github.com/evrone/go-clean-template/internal/controller/restapi"
+	persistLikeRepo "github.com/evrone/go-clean-template/internal/repo/persistent/likes"
 	persistTaskRepo "github.com/evrone/go-clean-template/internal/repo/persistent/task"
 	persistTranslationRepo "github.com/evrone/go-clean-template/internal/repo/persistent/translation"
 	persistUserRepo "github.com/evrone/go-clean-template/internal/repo/persistent/user"
 	"github.com/evrone/go-clean-template/internal/repo/webapi"
 	"github.com/evrone/go-clean-template/internal/usecase"
+	like "github.com/evrone/go-clean-template/internal/usecase/like"
 	"github.com/evrone/go-clean-template/internal/usecase/task"
 	"github.com/evrone/go-clean-template/internal/usecase/translation"
 	"github.com/evrone/go-clean-template/internal/usecase/user"
@@ -35,6 +37,7 @@ import (
 )
 
 type useCases struct {
+	like        usecase.Like
 	translation usecase.Translation
 	user        usecase.User
 	task        usecase.Task
@@ -51,10 +54,12 @@ func initUseCases(pg *postgres.Postgres, jwtManager *jwt.Manager) useCases {
 	translationRepo := persistTranslationRepo.New(pg)
 	taskRepo := persistTaskRepo.New(pg)
 	userRepo := persistUserRepo.New(pg)
+	likeRepo := persistLikeRepo.New(pg)
 
 	return useCases{
 		user:        user.New(userRepo, jwtManager),
 		task:        task.New(taskRepo),
+		like:        like.New(likeRepo),
 		translation: translation.New(translationRepo, webapi.New()),
 	}
 }
@@ -89,7 +94,7 @@ func initServers(cfg *config.Config, uc useCases, jwtManager *jwt.Manager, l log
 
 	// HTTP Server
 	httpServer := httpserver.New(l, httpserver.Port(cfg.HTTP.Port), httpserver.Prefork(cfg.HTTP.UsePreforkMode))
-	restapi.NewRouter(httpServer.App, cfg, uc.translation, uc.user, uc.task, jwtManager, l)
+	restapi.NewRouter(httpServer.App, cfg, uc.like, uc.translation, uc.user, uc.task, jwtManager, l)
 
 	return servers{
 		rmq:  rmqServer,
